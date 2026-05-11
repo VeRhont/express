@@ -11,18 +11,47 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
             return;
         }
         next();
+    });
 
-        app.get("/login/", (req, res) => {
-            res.send("semyon_ivanov");
+    app.use(bodyParser.urlencoded({ extended: true }));
+    app.use(bodyParser.json());
+
+    app.get("/login/", (req, res) => {
+        res.send("semyon_ivanov");
+    });
+
+    app.get('/code/', (req, res) => {
+        const filePath = import.meta.url.substring(7);
+        const readStream = createReadStream(filePath);
+        res.setHeader('Content-Type', 'text/plain');
+        readStream.pipe(res);
+        readStream.on('error', (err) => {
+            res.status(500).send('Error reading file');
+        });
+    });
+
+    app.get('/sha1/:input/', (req, res) => {
+        const hash = crypto.createHash('sha1').update(req.params.input).digest('hex');
+        res.send(hash);
+    });
+
+    app.route('/req/')
+        .get((req, res) => {
+            const addr = req.query.addr;
+            if (!addr) return res.status(400).send('addr parameter required');
+            http.get(addr, (clientRes) => clientRes.pipe(res))
+               .on('error', () => res.status(500).send('Failed to fetch address'));
+        })
+        .post((req, res) => {
+            const addr = req.body.addr;
+            if (!addr) return res.status(400).send('addr parameter required');
+            http.get(addr, (clientRes) => clientRes.pipe(res))
+               .on('error', () => res.status(500).send('Failed to fetch address'));
         });
 
-        app.use(bodyParser.urlencoded({ extended: true }));
-        app.use(bodyParser.json());
-
-        app.all('*', (req, res) => {
-            res.send("semyon_ivanov");
-        });
-    })
+    app.all('*', (req, res) => {
+        res.send("semyon_ivanov");
+    });
 
     return app;
 }
