@@ -49,7 +49,7 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
                .on('error', () => res.status(500).send('Failed to fetch address'));
         });
 
-    app.all('*', (req, res) => {
+    app.all('/{*any}', (req, res) => {
         res.send("semyon_ivanov");
     });
 
